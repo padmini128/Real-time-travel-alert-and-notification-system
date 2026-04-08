@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Verify Login OTP</h2>
+<p>OTP sent to <b>{{ email }}</b></p>
+<form method="post">
+  <label>OTP</label><input name="otp" required>
+  <br><br>
+  <button type="submit">Login</button>
+</form>
+{% endblock %}

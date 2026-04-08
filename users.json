@@ -1,0 +1,46 @@
+{
+  "d0801e4b-a2eb-4958-84cf-4cd679de05e0": {
+    "id": "d0801e4b-a2eb-4958-84cf-4cd679de05e0",
+    "name": "Admin",
+    "email": "gnpsharma0104@gmail.com",
+    "contact": "",
+    "pw_hash": "scrypt:32768:8:1$uQI2xJMxwJ6e3OaX$205c7f1713a6489e7b854f8a282eb89b86a14e66c6426fa80007f8168bdf6a9452350bfb2fc47b09b39922c3aa084fd955f986fcacdd185fd92bd3240e685133",
+    "role": "admin",
+    "is_verified": true
+  },
+  "7d6f2455-c4e3-48b5-9432-a3cc6e53767a": {
+    "id": "7d6f2455-c4e3-48b5-9432-a3cc6e53767a",
+    "name": "susmitha",
+    "email": "227r1a05j2@gmail.com",
+    "contact": "9390073027",
+    "pw_hash": "scrypt:32768:8:1$CruYTP0ddtcw7dcW$213b3da9829280a8de9ad59a1eae7d893b7466be2659df6f31728275bc9db1eaff8cf2849fc09e2cb0c0cc2bbe137be5bfb73401f5760a6405e70677f00ed1ca",
+    "role": "user",
+    "is_verified": false,
+    "reg_otp": {
+      "otp": "026178",
+      "expires_at": 1774245719
+    }
+  },
+  "d711132d-931d-49d8-a67d-b55a7440dd39": {
+    "id": "d711132d-931d-49d8-a67d-b55a7440dd39",
+    "name": "susmitha",
+    "email": "227r1a05j2@cmrtc.ac.in",
+    "contact": "9390073027",
+    "pw_hash": "scrypt:32768:8:1$9Zo0vwXhSDmws4rv$fe9583ee5458b82ded0aca044b2c3a8241cfa335001e01d4c6bf56fcb2adbd98dfc5039118ad7ce0ff306008b83992f94c2427769acf513d1343b85c6ed0edd3",
+    "role": "user",
+    "is_verified": false,
+    "reg_otp": {
+      "otp": "428128",
+      "expires_at": 1774245740
+    }
+  },
+  "a56e67f4-6ab3-40aa-8c72-5cb893e73c63": {
+    "id": "a56e67f4-6ab3-40aa-8c72-5cb893e73c63",
+    "name": "padmini",
+    "email": "227r1a05e3@cmrtc.ac.in",
+    "contact": "9281461542",
+    "pw_hash": "scrypt:32768:8:1$gRNv9njhfj4emeb2$1bd79ba292bc3203c2eae112399a5104e180038152774470c68176b50fb6d2bd5fbaca92a19d4d924a468fd5923326db121af4529cbf2e7bd1e8352d611e0d87",
+    "role": "user",
+    "is_verified": true
+  }
+}

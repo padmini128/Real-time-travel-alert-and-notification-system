@@ -1,0 +1,38 @@
+[
+  {
+    "id": "c4ca6567-e2a7-408e-8005-f33269f1a33f",
+    "type": "restaurant",
+    "name": "New Santhosh Family Dhaba",
+    "description": "New Santhosh Family Dhaba",
+    "lat": 17.6040097,
+    "lon": 78.4090019,
+    "map_url": "https://www.google.com/maps/search/Santosh+Dhaba+near+Kompally,+Hyderabad,+Telangana/@17.6040097,78.4090019,12z/data=!3m1!4b1?hl=en&entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+    "id": "f0b0c5e8-3b2b-401f-b40c-fae09001e210",
+    "type": "restaurant",
+    "name": "Barkaas Arabic Restaurant Kompally",
+    "description": "above Bata showroom, beside Cine Planet, Ruby Block, Satyam Enclave, Kompally, Hyderabad, Telangana 500100",
+    "lat": 17.5282903,
+    "lon": 78.4806838,
+    "map_url": "https://www.google.com/maps/place/Barkaas+Arabic+Restaurant+Kompally/@17.5282903,78.4806838,17z/data=!3m1!4b1!4m6!3m5!1s0x3bcb85f1819731db:0xf054493084a65fa8!8m2!3d17.5282852!4d78.4855547!16s%2Fg%2F11tghbp5ws?hl=en&entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+    "id": "27a4842c-ae53-4541-906b-93914b11563a",
+    "type": "tourist",
+    "name": "kandlakoya Oxygen Park",
+    "description": "kandlakoya Oxygen Park",
+    "lat": 17.6038581,
+    "lon": 78.488828,
+    "map_url": "https://www.google.com/maps/place/KANDLAKOYA+OXYGEN+PARK+%26+Aviary/@17.6038581,78.488828,17z/data=!3m1!4b1!4m6!3m5!1s0x3bcb85eb87d02781:0xf11b282ac63a9c34!8m2!3d17.603853!4d78.4914029!16s%2Fg%2F11hc_33yy7?hl=en&entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+  },
+  {
+    "id": "cf86539f-64ab-4131-8c6d-6f8561f279ad",
+    "type": "tourist",
+    "name": "Golconda Fort",
+    "description": "Golconda Fort",
+    "lat": 17.3833142,
+    "lon": 78.3984773,
+    "map_url": "https://www.google.com/maps/place/Golconda+Fort/@17.3833142,78.3984773,17z/data=!3m1!4b1!4m6!3m5!1s0x3bcb968ea6aea98f:0x6b76ecdfd65a335a!8m2!3d17.3833091!4d78.4010522!16zL20vMDdtd2p5?hl=en&entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D"
+  }
+]

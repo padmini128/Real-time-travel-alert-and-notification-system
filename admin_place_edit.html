@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body { background:#f9fafb; }
+
+  .page-wrap{
+    max-width: 900px;
+    margin: 36px auto;
+    padding: 0 20px;
+  }
+
+  .head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom: 18px;
+  }
+
+  .head h2{
+    margin:0;
+    font-size: 26px;
+    font-weight: 800;
+    color:#111827;
+    letter-spacing: .2px;
+  }
+
+  .head p{
+    margin: 4px 0 0;
+    font-size: 13px;
+    color:#6b7280;
+  }
+
+  .card{
+    background:#fff;
+    border-radius: 16px;
+    padding: 22px;
+    border: 1px solid #eef2f7;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 1px 0 rgba(0,0,0,0.05);
+  }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .full{ grid-column: 1 / -1; }
+
+  label{
+    display:block;
+    font-size: 12px;
+    font-weight: 800;
+    color:#374151;
+    margin-bottom: 7px;
+    letter-spacing: .25px;
+  }
+
+  input, select{
+    width:100%;
+    padding: 12px 12px;
+    font-size: 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fafafa;
+    transition: all .18s ease;
+  }
+
+  input:focus, select:focus{
+    outline:none;
+    background:#fff;
+    border-color:#000;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.10);
+  }
+
+  .help{
+    margin-top: 6px;
+    font-size: 12px;
+    color:#6b7280;
+    line-height: 1.45;
+  }
+
+  .divider{
+    grid-column: 1 / -1;
+    margin: 6px 0 2px;
+    border-top: 1px dashed #e5e7eb;
+  }
+
+  .actions{
+    grid-column: 1 / -1;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .btn{
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor:pointer;
+    transition: all .2s ease;
+    border: 1px solid transparent;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .btn-primary{
+    background:#000;
+    color:#fff;
+    border-color:#000;
+  }
+  .btn-primary:hover{
+    background:#111827;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.25);
+  }
+  .btn-primary:active{ transform: scale(.98); }
+
+  .btn-secondary{
+    background:#fff;
+    color:#111827;
+    border-color:#e5e7eb;
+  }
+  .btn-secondary:hover{
+    background:#f9fafb;
+    border-color:#d1d5db;
+    transform: translateY(-1px);
+  }
+  .btn-secondary:active{ transform: scale(.98); }
+
+  .btn-full{ flex: 1; min-width: 200px; }
+
+  .map-row{
+    grid-column: 1 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #eef2f7;
+    background: #f9fafb;
+    border-radius: 12px;
+  }
+
+  .map-row .muted{
+    font-size: 12px;
+    color:#6b7280;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 720px){
+    .form-grid{ grid-template-columns: 1fr; }
+    .btn-full{ min-width: 100%; }
+  }
+</style>
+
+<div class="page-wrap">
+  <div class="head">
+    <div>
+      <h2>Edit Place</h2>
+      <p>Update place details, coordinates, and map link</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      <div class="form-grid">
+        <div class="full">
+          <label>Type</label>
+          <select name="type" required>
+            <option value="restaurant" {% if place.type == "restaurant" %}selected{% endif %}>Restaurant</option>
+            <option value="tourist" {% if place.type == "tourist" %}selected{% endif %}>Tourist Place</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label>Name</label>
+          <input name="name" value="{{ place.name }}" required>
+        </div>
+
+        <div class="full">
+          <label>Description</label>
+          <input name="description" value="{{ place.description or '' }}" placeholder="Short description (optional)">
+        </div>
+
+        <div class="full">
+          <label>Google Maps URL (optional)</label>
+          <input
+            name="map_url"
+            value="{{ place.map_url or '' }}"
+            placeholder="Paste full Google Maps URL (with @lat,lon)"
+          >
+          <div class="help">
+            If the URL contains coordinates, lat/lon will auto-fill and backend will update from URL.
+          </div>
+        </div>
+
+        {% if place.map_url %}
+        <div class="map-row">
+          <div class="muted">
+            Map link is available. Open it to verify the location.
+          </div>
+          <a href="{{ place.map_url }}" target="_blank" rel="noopener">
+            <button type="button" class="btn btn-secondary">Open Map</button>
+          </a>
+        </div>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <div>
+          <label>Latitude</label>
+          <input
+            name="lat"
+            value="{{ place.lat }}"
+            placeholder='17.5001667 or 17°30&#39;00.6&quot;N'
+          >
+          <div class="help">Decimal (17.5001667) OR DMS (17°30'00.6"N)</div>
+        </div>
+
+        <div>
+          <label>Longitude</label>
+          <input
+            name="lon"
+            value="{{ place.lon }}"
+            placeholder='78.12345 or 78°12&#39;34.5&quot;E'
+          >
+          <div class="help">Decimal (78.12345) OR DMS (78°12'34.5"E)</div>
+        </div>
+
+        <div class="full">
+          <div class="help">
+            Tip: Short links like <b>maps.app.goo.gl</b> may not include coordinates.
+            Open the link in browser and copy the full URL from the address bar (usually contains <b>@lat,lon</b>).
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary btn-full" type="submit">Save Changes</button>
+
+          <a class="btn-full" href="{{ url_for('admin_places') }}" style="text-decoration:none;">
+            <button class="btn btn-secondary btn-full" type="button">Cancel</button>
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function extractFromUrl(url){
+  if(!url) return null;
+
+  // Pattern 1: .../@lat,lon,...
+  let m = url.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  // Pattern 2: query=lat,lon OR q=lat,lon OR ll=lat,lon OR origin/destination=lat,lon
+  m = url.match(/(?:query|q|ll|origin|destination)=\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  return null;
+}
+
+const urlInput = document.querySelector('input[name="map_url"]');
+const latInput = document.querySelector('input[name="lat"]');
+const lonInput = document.querySelector('input[name="lon"]');
+
+if(urlInput && latInput && lonInput){
+  function autoFill(){
+    const coords = extractFromUrl(urlInput.value.trim());
+    if(coords){
+      latInput.value = coords.lat;
+      lonInput.value = coords.lon;
+    }
+  }
+
+  urlInput.addEventListener("input", autoFill);
+  autoFill(); // run once on page load if already has URL
+}
+</script>
+{% endblock %}

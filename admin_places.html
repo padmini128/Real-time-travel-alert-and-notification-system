@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body { background: #f9fafb; }
+
+  .page-wrap{
+    max-width: 1200px;
+    margin: 36px auto;
+    padding: 0 20px;
+  }
+
+  .page-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom: 18px;
+  }
+
+  .page-head h2{
+    margin:0;
+    font-size: 26px;
+    font-weight: 800;
+    color:#111827;
+    letter-spacing: .2px;
+  }
+
+  .page-head p{
+    margin:0;
+    color:#6b7280;
+    font-size: 13px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .card{
+    background:#fff;
+    border-radius:16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 1px 0 rgba(0,0,0,0.05);
+    border: 1px solid #f1f5f9;
+  }
+
+  .card h3{
+    margin:0 0 14px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color:#111827;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .badge{
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color:#111827;
+  }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-grid .full{ grid-column: 1 / -1; }
+
+  .fg label{
+    display:block;
+    font-size: 12px;
+    font-weight: 700;
+    color:#374151;
+    margin-bottom: 7px;
+    letter-spacing: .25px;
+  }
+
+  .fg input{
+    width:100%;
+    padding: 12px 12px;
+    font-size: 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fafafa;
+    transition: all .18s ease;
+  }
+
+  .fg input:focus{
+    outline:none;
+    background:#fff;
+    border-color:#000;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.10);
+  }
+
+  .help{
+    margin-top: 6px;
+    font-size: 12px;
+    color:#6b7280;
+    line-height: 1.4;
+  }
+
+  .divider{
+    margin: 14px 0 10px;
+    border-top: 1px dashed #e5e7eb;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top: 12px;
+  }
+
+  .btn{
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor:pointer;
+    transition: all .2s ease;
+    width: 100%;
+  }
+
+  .btn-primary{
+    background:#000;
+    color:#fff;
+  }
+
+  .btn-primary:hover{
+    background:#111827;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.25);
+  }
+
+  .btn-primary:active{ transform: scale(.98); }
+
+  .section-title{
+    margin: 26px 0 12px;
+    font-size: 18px;
+    font-weight: 800;
+    color:#111827;
+  }
+
+  .table-wrap{
+    background:#fff;
+    border-radius: 16px;
+    border: 1px solid #eef2f7;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+
+  table{
+    width:100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th{
+    text-align:left;
+    padding: 12px 14px;
+    background:#f9fafb;
+    border-bottom: 1px solid #eef2f7;
+    color:#111827;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+  }
+
+  tbody td{
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color:#111827;
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even){ background:#fcfcfd; }
+
+  .type-pill{
+    display:inline-flex;
+    align-items:center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .muted{ color:#6b7280; }
+
+  /* ✅ FIX: make action buttons visible */
+  .btn-sm{
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
+
+    cursor:pointer;
+    transition: all .18s ease;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .btn-sm:hover{
+    background:#111827;
+    transform: translateY(-1px);
+  }
+
+  .btn-sm:active{ transform: scale(.98); }
+
+  .btn-danger{
+    background:#ffffff;
+    color:#991b1b;
+    border: 1px solid #fca5a5;
+  }
+
+  .btn-danger:hover{
+    background:#fff5f5;
+    border-color:#ef4444;
+  }
+
+  .note{
+    margin-top: 12px;
+    font-size: 12px;
+    color:#6b7280;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 720px){
+    .form-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h2>Admin: Add Places</h2>
+      <p>Maintain restaurants and tourist places with coordinates & map links</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Add Restaurant -->
+    <div class="card">
+      <h3>Restaurant <span class="badge">Places</span></h3>
+
+      <form method="post" action="/admin/places/add">
+        <input type="hidden" name="type" value="restaurant">
+
+        <div class="form-grid">
+          <div class="fg full">
+            <label>Name</label>
+            <input name="name" required placeholder="e.g., Paradise Biryani">
+          </div>
+
+          <div class="fg full">
+            <label>Description</label>
+            <input name="description" placeholder="Short description (optional)">
+          </div>
+
+          <div class="fg full">
+            <label>Google Maps URL (optional)</label>
+            <input name="map_url" placeholder="Paste Google Maps URL (full or short link)">
+            <div class="help">If the URL contains coordinates (or short link resolves), lat/lon will auto-fill.</div>
+          </div>
+
+          <div class="divider full"></div>
+
+          <div class="fg">
+            <label>Latitude</label>
+            <input name="lat" placeholder='17.5001667 or 17°30&#39;00.6&quot;N'>
+            <div class="help">Decimal (17.5001667) OR DMS (17°30'00.6"N)</div>
+          </div>
+
+          <div class="fg">
+            <label>Longitude</label>
+            <input name="lon" placeholder='78.12345 or 78°12&#39;34.5&quot;E'>
+            <div class="help">Decimal (78.12345) OR DMS (78°12'34.5"E)</div>
+          </div>
+
+          <div class="actions full">
+            <button class="btn btn-primary" type="submit">Add Restaurant</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Add Tourist Place -->
+    <div class="card">
+      <h3>Tourist Place <span class="badge">Places</span></h3>
+
+      <form method="post" action="/admin/places/add">
+        <input type="hidden" name="type" value="tourist">
+
+        <div class="form-grid">
+          <div class="fg full">
+            <label>Name</label>
+            <input name="name" required placeholder="e.g., Charminar">
+          </div>
+
+          <div class="fg full">
+            <label>Description</label>
+            <input name="description" placeholder="Short description (optional)">
+          </div>
+
+          <div class="fg full">
+            <label>Google Maps URL (optional)</label>
+            <input name="map_url" placeholder="Paste Google Maps URL (full or short link)">
+            <div class="help">If the URL contains coordinates (or short link resolves), lat/lon will auto-fill.</div>
+          </div>
+
+          <div class="divider full"></div>
+
+          <div class="fg">
+            <label>Latitude</label>
+            <input name="lat" placeholder='17.5001667 or 17°30&#39;00.6&quot;N'>
+            <div class="help">Decimal (17.5001667) OR DMS (17°30'00.6"N)</div>
+          </div>
+
+          <div class="fg">
+            <label>Longitude</label>
+            <input name="lon" placeholder='78.12345 or 78°12&#39;34.5&quot;E'>
+            <div class="help">Decimal (78.12345) OR DMS (78°12'34.5"E)</div>
+          </div>
+
+          <div class="actions full">
+            <button class="btn btn-primary" type="submit">Add Tourist Place</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="section-title">Existing Places</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Name</th>
+          <th>Lat</th>
+          <th>Lon</th>
+          <th>Map</th>
+          <th>Edit</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for p in places %}
+        <tr>
+          <td><span class="type-pill">{{ p.type }}</span></td>
+          <td>{{ p.name }}</td>
+          <td class="muted">{{ p.lat }}</td>
+          <td class="muted">{{ p.lon }}</td>
+
+          <td>
+            {% if p.map_url %}
+              <a href="{{ p.map_url }}" target="_blank" rel="noopener">
+                <button type="button" class="btn-sm">Map</button>
+              </a>
+            {% else %}
+              <span class="muted">-</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <a href="/admin/places/{{ p.id }}/edit">
+              <button type="button" class="btn-sm">Edit</button>
+            </a>
+          </td>
+
+          <td>
+            <form method="post" action="/admin/places/{{ p.id }}/delete"
+                  onsubmit="return confirm('Delete this place?');">
+              <button class="btn-sm btn-danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    Tip: For <b>maps.app.goo.gl</b> short links, auto-fill will work only if your Flask server has internet
+    (so it can resolve redirects). Otherwise, open the link and copy the full Google Maps URL.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function extractFromUrlClient(url){
+  if(!url) return null;
+
+  // Pattern 1: .../@lat,lon,...
+  let m = url.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  // Pattern 2: query=lat,lon OR q=lat,lon OR ll=lat,lon OR origin/destination=lat,lon
+  m = url.match(/(?:query|q|ll|origin|destination)=\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  return null;
+}
+
+async function extractFromUrlServer(url){
+  const res = await fetch("/api/parse_map_url", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({url})
+  });
+  return await res.json();
+}
+
+function hookForm(form){
+  const urlInput = form.querySelector('input[name="map_url"]');
+  const latInput = form.querySelector('input[name="lat"]');
+  const lonInput = form.querySelector('input[name="lon"]');
+  if(!urlInput || !latInput || !lonInput) return;
+
+  urlInput.addEventListener("change", async ()=>{
+    const url = urlInput.value.trim();
+    if(!url) return;
+
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+      return;
+    }
+
+    try{
+      const out = await extractFromUrlServer(url);
+      if(out.ok){
+        latInput.value = out.lat;
+        lonInput.value = out.lon;
+      } else {
+        console.log(out.message || "Could not extract coordinates.");
+      }
+    } catch(e){
+      console.log("Server parse failed:", e);
+    }
+  });
+
+  urlInput.addEventListener("input", ()=>{
+    const url = urlInput.value.trim();
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+    }
+  });
+
+  const startUrl = urlInput.value.trim();
+  const c = extractFromUrlClient(startUrl);
+  if(c){
+    latInput.value = c.lat;
+    lonInput.value = c.lon;
+  }
+}
+
+document.querySelectorAll("form[action='/admin/places/add']").forEach(hookForm);
+</script>
+{% endblock %}

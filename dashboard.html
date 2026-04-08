@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>User Dashboard</h2>
+
+<div style="display:flex; gap:12px; flex-wrap:wrap;">
+  <!-- Location + Radius -->
+  <div style="border:1px solid #eee;padding:14px;border-radius:10px;min-width:280px;flex:1;">
+    <h3>Live Location + Radius</h3>
+
+    <label>Radius</label>
+    <select id="radiusSelect">
+      <option value="10">Up to 10 km</option>
+      <option value="20">Up to 20 km</option>
+      <option value="30">Up to 30 km</option>
+      <option value="any">Any</option>
+    </select>
+
+    <br><br>
+    <button onclick="loadNearby()">Use My Location</button>
+    <button class="secondary" onclick="refreshNearby()">Refresh</button>
+
+    <div id="loc" style="margin-top:10px;"></div>
+    <div id="nearbyStatus" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- Travel Mode -->
+  <div style="border:1px solid #eee;padding:14px;border-radius:10px;min-width:280px;flex:1;">
+    <h3>Travel Mode (Check-in)</h3>
+    <button onclick="startTravel()">Start Travel Mode</button>
+    <br><br>
+    <button class="secondary" onclick="stopTravel()">Stop Travel Mode</button>
+
+    <div id="checkinBox" style="display:none;margin-top:12px;">
+      <h4>Are you safe?</h4>
+      <button onclick="checkinYes()">Yes</button>
+      <br><br>
+      <button class="secondary" onclick="checkinNo()">No</button>
+    </div>
+
+    <div id="travelStatus"></div>
+  </div>
+
+  <!-- Injury -->
+  <div style="border:1px solid #eee;padding:14px;border-radius:10px;min-width:280px;flex:1;">
+    <h3>Injury Alert</h3>
+    <button onclick="injuryAlert()">🚨 Injury</button>
+    <div id="injuryStatus"></div>
+  </div>
+</div>
+
+<hr>
+
+<h3>Nearby Restaurants</h3>
+<div id="restaurants"><small>Click "Use My Location" to load data.</small></div>
+
+<h3>Nearby Tourist Places</h3>
+<div id="tourist"><small>Click "Use My Location" to load data.</small></div>
+
+<h3>Nearby Hospitals</h3>
+<div id="hospitals"><small>Click "Use My Location" to load data.</small></div>
+
+<hr>
+
+<h3>Travel Buddy - Create Post</h3>
+<form method="post" action="/travel-posts/create">
+  <label>Going To</label><input name="place_name" required>
+  <label>Description</label><textarea name="description" rows="3" required></textarea>
+  <br><br>
+  <button type="submit">Post</button>
+</form>
+
+<br>
+<a href="/travel-posts"><button class="secondary" type="button">Open Travel Posts</button></a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let lastLat=null, lastLon=null;
+let timer=null;
+
+function setNearbyStatus(msg, ok=true){
+  document.getElementById("nearbyStatus").innerHTML =
+    ok ? `<p><small>${msg}</small></p>` : `<p><small style="color:#c00">${msg}</small></p>`;
+}
+
+function renderTable(items){
+  if(!items || items.length===0) return "<p><small>No results</small></p>";
+
+  let html = "<table><tr><th>Name</th><th>Distance</th><th>Description</th><th>Map</th></tr>";
+  for(const it of items){
+    const dist = it.distance_km != null ? `${Number(it.distance_km).toFixed(2)} km` : "-";
+    const mapBtn = it.map_url
+      ? `<a href="${it.map_url}" target="_blank"><button type="button" class="secondary">Open</button></a>`
+      : "-";
+
+    html += `<tr>
+      <td>${it.name || "-"}</td>
+      <td>${dist}</td>
+      <td><small>${it.description || ""}</small></td>
+      <td>${mapBtn}</td>
+    </tr>`;
+  }
+  html += "</table>";
+  return html;
+}
+
+async function fetchNearbyWithRadius(lat, lon){
+  const radius = document.getElementById("radiusSelect").value;
+  setNearbyStatus(`Loading nearby data (radius: ${radius})...`);
+
+  const res = await fetch(`/api/nearby_all?lat=${lat}&lon=${lon}&radius_km=${radius}`);
+  const data = await res.json();
+
+  document.getElementById("restaurants").innerHTML = renderTable(data.restaurants);
+  document.getElementById("tourist").innerHTML = renderTable(data.tourist);
+  document.getElementById("hospitals").innerHTML = renderTable(data.hospitals);
+
+  setNearbyStatus(`Loaded nearby results (radius: ${radius}).`);
+}
+
+async function loadNearby(){
+  try{
+    const loc = await getLiveLocation();
+    lastLat = loc.lat;
+    lastLon = loc.lon;
+
+    document.getElementById("loc").innerHTML =
+      `<p><b>Lat:</b> ${loc.lat.toFixed(6)} &nbsp; <b>Lon:</b> ${loc.lon.toFixed(6)}</p>`;
+
+    await fetch("/api/update_location", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(loc)
+    });
+
+    await fetchNearbyWithRadius(loc.lat, loc.lon);
+  }catch{
+    setNearbyStatus("Location permission required.", false);
+  }
+}
+
+async function refreshNearby(){
+  if(lastLat==null) return setNearbyStatus("Use My Location first.", false);
+  await fetchNearbyWithRadius(lastLat, lastLon);
+}
+
+document.getElementById("radiusSelect").addEventListener("change", ()=>{
+  if(lastLat!=null) refreshNearby();
+});
+
+async function startTravel(){
+  if(lastLat==null) await loadNearby();
+
+  const r = await fetch("/api/travel/start", {method:"POST"});
+  const d = await r.json();
+  document.getElementById("travelStatus").innerHTML = `<small>${d.message}</small>`;
+  document.getElementById("checkinBox").style.display="block";
+
+  if(timer) clearInterval(timer);
+  timer = setInterval(async ()=>{
+    try{
+      const loc = await getLiveLocation();
+      lastLat = loc.lat; lastLon = loc.lon;
+
+      await fetch("/api/update_location", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify(loc)
+      });
+    }catch{}
+    await fetch("/api/travel/prompt", {method:"POST"});
+  }, 300000);
+}
+
+async function stopTravel(){
+  if(timer) clearInterval(timer);
+  timer=null;
+  document.getElementById("checkinBox").style.display="none";
+
+  const r = await fetch("/api/travel/stop", {method:"POST"});
+  const d = await r.json();
+  document.getElementById("travelStatus").innerHTML = `<small>${d.message}</small>`;
+}
+
+async function checkinYes(){
+  const r = await fetch("/api/travel/checkin", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({safe:true})
+  });
+  const d = await r.json();
+  document.getElementById("travelStatus").innerHTML = `<small>${d.message}</small>`;
+}
+
+async function checkinNo(){
+  const r = await fetch("/api/travel/checkin", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({safe:false})
+  });
+  const d = await r.json();
+  document.getElementById("travelStatus").innerHTML = `<small>${d.message}</small>`;
+}
+
+/* 🔴 MOST IMPORTANT FIX */
+async function injuryAlert(){
+  try{
+    // ALWAYS fetch fresh live location
+    const loc = await getLiveLocation();
+    lastLat = loc.lat;
+    lastLon = loc.lon;
+
+    await fetch("/api/update_location", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(loc)
+    });
+
+    const r = await fetch("/api/injury", {method:"POST"});
+    const d = await r.json();
+    document.getElementById("injuryStatus").innerHTML = `<small>${d.message}</small>`;
+  }catch{
+    alert("Location permission is required to send injury alert.");
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Travel Buddy Posts</h2>
+<table>
+  <tr><th>User</th><th>Going To</th><th>Description</th><th>Joined</th><th>Action</th></tr>
+  {% for p in posts %}
+  <tr>
+    <td>{{ p.user_name }}</td>
+    <td>{{ p.place_name }}</td>
+    <td><small>{{ p.description }}</small></td>
+    <td><small>{{ p.joined|length }}</small></td>
+    <td>
+      {% if user_id in p.joined %}
+        <small><b>Joined</b></small>
+      {% else %}
+        <form method="post" action="/travel-posts/{{ p.id }}/join">
+          <button type="submit">Join</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

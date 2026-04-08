@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Hospital</h2>
+
+<form method="post">
+  <label>Name</label>
+  <input name="name" value="{{ hospital.name }}" required>
+
+  <label>Description</label>
+  <input name="description" value="{{ hospital.description or '' }}">
+
+  <label>Email</label>
+  <input name="email" type="email" value="{{ hospital.email }}" required>
+
+  <label>Google Maps URL (optional)</label>
+  <input name="map_url"
+         value="{{ hospital.map_url or '' }}"
+         placeholder="Paste Google Maps URL (full or short link)">
+  <small>If URL contains coordinates, lat/lon will auto-fill and backend updates from URL.</small>
+
+  {% if hospital.map_url %}
+    <br><br>
+    <a href="{{ hospital.map_url }}" target="_blank">
+      <button type="button" class="secondary">Open Map</button>
+    </a>
+  {% endif %}
+
+  <hr style="margin:16px 0;">
+
+  <label>Latitude</label>
+  <input name="lat" value="{{ hospital.lat }}" placeholder='17.5001667 or 17°30&#39;00.6&quot;N'>
+  <small>Decimal (17.5001667) OR DMS (17°30'00.6"N)</small>
+
+  <label>Longitude</label>
+  <input name="lon" value="{{ hospital.lon }}" placeholder='78.12345 or 78°12&#39;34.5&quot;E'>
+  <small>Decimal (78.12345) OR DMS (78°12'34.5"E)</small>
+
+  <br><br>
+  <button type="submit">Save Changes</button>
+  <br><br>
+  <a href="{{ url_for('admin_hospitals') }}">
+    <button type="button" class="secondary">Cancel</button>
+  </a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function extractFromUrlClient(url){
+  if(!url) return null;
+
+  let m = url.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  m = url.match(/(?:query|q|ll|origin|destination)=\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  return null;
+}
+
+async function extractFromUrlServer(url){
+  const res = await fetch("/api/parse_map_url", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({url})
+  });
+  return await res.json();
+}
+
+const urlInput = document.querySelector('input[name="map_url"]');
+const latInput = document.querySelector('input[name="lat"]');
+const lonInput = document.querySelector('input[name="lon"]');
+
+if(urlInput && latInput && lonInput){
+  urlInput.addEventListener("change", async ()=>{
+    const url = urlInput.value.trim();
+    if(!url) return;
+
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+      return;
+    }
+
+    try{
+      const out = await extractFromUrlServer(url);
+      if(out.ok){
+        latInput.value = out.lat;
+        lonInput.value = out.lon;
+      } else {
+        console.log(out.message || "Could not extract coordinates.");
+      }
+    } catch(e){
+      console.log("Server parse failed:", e);
+    }
+  });
+
+  urlInput.addEventListener("input", ()=>{
+    const url = urlInput.value.trim();
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+    }
+  });
+}
+</script>
+{% endblock %}

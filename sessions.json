@@ -1,0 +1,29 @@
+{
+  "3ffa8bf9-09e3-43ce-8f07-98756d71e7c0": {
+    "travel_active": true,
+    "last_lat": 17.597067,
+    "last_lon": 78.486443,
+    "last_checkin_prompt_ts": 1775656810,
+    "last_checkin_response_ts": 1774245820,
+    "panic_sent": true,
+    "last_auto_email_ts": 1774245820
+  },
+  "d0801e4b-a2eb-4958-84cf-4cd679de05e0": {
+    "last_lat": 17.592827899999996,
+    "last_lon": 78.4867106,
+    "travel_active": true,
+    "panic_sent": true,
+    "last_checkin_prompt_ts": 1774245559,
+    "last_checkin_response_ts": 0,
+    "last_auto_email_ts": 1775656810
+  },
+  "a56e67f4-6ab3-40aa-8c72-5cb893e73c63": {
+    "travel_active": true,
+    "last_lat": 17.59524529136076,
+    "last_lon": 78.48678626612201,
+    "last_checkin_prompt_ts": 1775657249,
+    "last_checkin_response_ts": 1775657249,
+    "panic_sent": true,
+    "last_auto_email_ts": 1775657249
+  }
+}

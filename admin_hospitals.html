@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin: Hospitals</h2>
+
+<div style="border:1px solid #eee;padding:14px;border-radius:10px;">
+  <h3>Add Hospital</h3>
+  <form method="post" action="/admin/hospitals/add">
+    <label>Name</label>
+    <input name="name" required placeholder="Hospital name">
+
+    <label>Description</label>
+    <input name="description" placeholder="Short description (optional)">
+
+    <label>Email</label>
+    <input name="email" type="email" required placeholder="hospital@example.com">
+
+    <label>Google Maps URL (optional)</label>
+    <input name="map_url" placeholder="Paste Google Maps URL (full or short link)">
+    <small>If URL contains coordinates (or short link resolves), lat/lon will auto-fill.</small>
+
+    <br><br>
+
+    <label>Latitude</label>
+    <input name="lat" placeholder='17.5001667 or 17°30&#39;00.6&quot;N'>
+    <small>Decimal (17.5001667) OR DMS (17°30'00.6"N)</small>
+
+    <label>Longitude</label>
+    <input name="lon" placeholder='78.12345 or 78°12&#39;34.5&quot;E'>
+    <small>Decimal (78.12345) OR DMS (78°12'34.5"E)</small>
+
+    <br><br>
+    <button type="submit">Add Hospital</button>
+  </form>
+</div>
+
+<hr>
+
+<h3>Existing Hospitals</h3>
+<table>
+  <tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Lat</th>
+    <th>Lon</th>
+    <th>Map</th>
+    <th>Edit</th>
+    <th>Delete</th>
+  </tr>
+
+  {% for h in hospitals %}
+  <tr>
+    <td>{{ h.name }}</td>
+    <td>{{ h.email }}</td>
+    <td>{{ h.lat }}</td>
+    <td>{{ h.lon }}</td>
+
+    <td>
+      {% if h.map_url %}
+        <a href="{{ h.map_url }}" target="_blank">
+          <button type="button" class="secondary">Map</button>
+        </a>
+      {% else %}
+        <small>-</small>
+      {% endif %}
+    </td>
+
+    <td>
+      <a href="/admin/hospitals/{{ h.id }}/edit">
+        <button type="button" class="secondary">Edit</button>
+      </a>
+    </td>
+
+    <td>
+      <form method="post" action="/admin/hospitals/{{ h.id }}/delete" onsubmit="return confirm('Delete this hospital?');">
+        <button class="secondary" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<p style="margin-top:12px;">
+  <small>
+    Tip: For <b>maps.app.goo.gl</b> short links, auto-fill works only if your Flask server has internet access
+    (to resolve redirects). Otherwise, open the link and copy the full Google Maps URL.
+  </small>
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function extractFromUrlClient(url){
+  if(!url) return null;
+
+  let m = url.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  m = url.match(/(?:query|q|ll|origin|destination)=\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if(m) return {lat: parseFloat(m[1]), lon: parseFloat(m[2])};
+
+  return null;
+}
+
+async function extractFromUrlServer(url){
+  const res = await fetch("/api/parse_map_url", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({url})
+  });
+  return await res.json();
+}
+
+function hookForm(form){
+  const urlInput = form.querySelector('input[name="map_url"]');
+  const latInput = form.querySelector('input[name="lat"]');
+  const lonInput = form.querySelector('input[name="lon"]');
+  if(!urlInput || !latInput || !lonInput) return;
+
+  urlInput.addEventListener("change", async ()=>{
+    const url = urlInput.value.trim();
+    if(!url) return;
+
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+      return;
+    }
+
+    try{
+      const out = await extractFromUrlServer(url);
+      if(out.ok){
+        latInput.value = out.lat;
+        lonInput.value = out.lon;
+      } else {
+        console.log(out.message || "Could not extract coordinates.");
+      }
+    } catch(e){
+      console.log("Server parse failed:", e);
+    }
+  });
+
+  urlInput.addEventListener("input", ()=>{
+    const url = urlInput.value.trim();
+    const c = extractFromUrlClient(url);
+    if(c){
+      latInput.value = c.lat;
+      lonInput.value = c.lon;
+    }
+  });
+}
+
+document.querySelectorAll("form[action='/admin/hospitals/add']").forEach(hookForm);
+</script>
+{% endblock %}

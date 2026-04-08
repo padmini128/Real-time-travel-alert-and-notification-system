@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome to Travel Safe</h2>
+<p>Register + OTP, login + OTP, see nearby places, travel buddy posts, and safety features.</p>
+<div style="display:flex; gap:12px; flex-wrap:wrap;">
+  <div style="border:1px solid #eee;padding:14px;border-radius:10px;min-width:280px;flex:1;">
+    <h3>User</h3>
+    <a href="/register"><button>Register</button></a>
+    <br><br>
+    <a href="/login"><button class="secondary">Login</button></a>
+  </div>
+  <div style="border:1px solid #eee;padding:14px;border-radius:10px;min-width:280px;flex:1;">
+    <h3>Admin</h3>
+    <a href="/admin/login"><button>Admin Login</button></a>
+    <p><small>Default admin: admin@local / admin123</small></p>
+  </div>
+</div>
+{% endblock %}
